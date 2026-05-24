@@ -7,7 +7,6 @@ import type {
   BotSelectMenuEvent,
   BotAutocompleteEvent,
   ManagerSlashCommand,
-  ManagerPrefixCommand,
 } from '../types/bot';
 import {
   Collection,
@@ -46,7 +45,6 @@ export class BotClient extends Client<true> {
 export class ManagerClient extends Client<true> {
   public commands: {
     slash: Collection<SlashCommandKey, ManagerSlashCommand>;
-    prefix: Collection<string, ManagerPrefixCommand>;
   };
   public shardingManager: ShardingManager | null;
 
@@ -55,7 +53,6 @@ export class ManagerClient extends Client<true> {
 
     this.commands = {
       slash: new Collection(),
-      prefix: new Collection(),
     };
 
     this.shardingManager = null;

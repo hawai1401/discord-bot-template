@@ -11,7 +11,7 @@
     "lint": "eslint --fix",
     "migrate": "prisma format && prisma migrate dev && prisma generate",
     "format": "prettier --write .",
-    "prepare": "husky install"
+    "prepare": "husky"
   },
   "keywords": [],
   "author": "hawai1401",

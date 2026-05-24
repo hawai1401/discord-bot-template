@@ -1,0 +1,38 @@
+{
+  "compilerOptions": {
+    // --- Configuration Bun / Runtime ---
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "moduleDetection": "force",
+    "jsx": "react-jsx",
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+
+    // --- Typages ---
+    "lib": ["ESNext"],
+    "types": ["bun"],
+
+    // --- Structure à la racine ---
+    "rootDir": "./",
+    "outDir": "./dist",
+    "paths": {
+      "@/*": ["./*"]
+    },
+
+    // --- Strictness & Sécurité ---
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+
+    // --- Optimisations ---
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true
+  },
+  "include": ["**/*.ts"], // Inclut tous les fichiers TS du projet
+  "exclude": ["node_modules", "generated", "prisma.config.ts"]
+}

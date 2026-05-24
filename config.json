@@ -1,0 +1,39 @@
+{
+  "owner_id": ["1091617877725024326"],
+  "anti_crash_channel_id": "1504558539908059359",
+
+  "client": {
+    "id": "1409561374740320317",
+    "prefix": "!"
+  },
+  "manager": {
+    "id": "1507685500700328006",
+    "prefix": ".",
+    "info_channel_id": "1507685334660415538",
+    "emojis": {
+      "loading": "<a:loading:1508127976082903101>"
+    }
+  },
+
+  "emojis": {
+    "success": "✅",
+    "warn": "⚠️",
+    "error": "❌",
+    "arrow_right": "➡️",
+    "arrow_left": "⬅️",
+    "robot": "🤖",
+    "database": "🗄️",
+    "home": "🏠",
+    "utility": "🔧",
+    "information": "ℹ️"
+  },
+
+  "embed": {
+    "normal": 1910841,
+    "success": 7929736,
+    "success_2": 7929791,
+    "warn": 16697403,
+    "error": 16669789,
+    "question": 1299445
+  }
+}

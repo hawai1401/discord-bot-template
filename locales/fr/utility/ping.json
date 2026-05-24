@@ -1,0 +1,24 @@
+{
+  "embeds": {
+    "ping": {
+      "fields": [
+        {
+          "name": "🔷 - API Discord",
+          "value": "**{{discordApiPing}}** ms"
+        },
+        {
+          "name": "{{emojis.robot}} - Robot",
+          "value": "**{{botPing}}** ms"
+        },
+        {
+          "name": "{{emojis.database}} - Base de données",
+          "value": "**{{databasePing}}** ms"
+        }
+      ],
+      "footer": {
+        "text": "Demandé par {{user.username}}",
+        "iconURL": "{{displayAvatarURL}}"
+      }
+    }
+  }
+}

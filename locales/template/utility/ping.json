@@ -1,0 +1,16 @@
+{
+  "embeds": {
+    "ping": {
+      "fields": [
+        {
+          "name": "",
+          "value": ""
+        }
+      ],
+      "footer": {
+        "text": "",
+        "iconURL": ""
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "home": "Accueil",
+  "home_message": "## Hey {{user}} {{emojis.wave}}\nVoici mon menu d'aide ! Séléctionne une des catégories dans le sélécteurs ci-dessous pour voir les commandes qui y correspondent.",
+
+  "utility": "Utilitaire",
+
+  "available_in_prefix": "Disponible en préfixe"
+}

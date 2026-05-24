@@ -1,0 +1,20 @@
+generator client {
+  provider = "prisma-client"
+  output   = "./generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Guild {
+  id     String @id
+  locale Locale
+
+  @@map("guild")
+}
+
+enum Locale {
+  en
+  fr
+}

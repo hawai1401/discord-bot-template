@@ -1,7 +1,7 @@
 import type { BotPrefixCommand, BotPrefixCommandData } from '@/types';
 import { getHomeContainer } from '@/services/utility/help.service';
 import { MessageFlags } from 'discord.js';
-import { ContainerBuilder } from '@/class/builders';
+import { ContainerBuilder } from '@/classes/builders';
 import config from '@/config.json';
 import { TemplateContainerBuilder } from '@/providers/template.provider';
 

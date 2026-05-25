@@ -1,4 +1,4 @@
-import { BaseDiscordSelectMenuBuilder } from '@/class/builders/baseDiscordBuilder';
+import { BaseDiscordSelectMenuBuilder } from '@/classes/builders/baseDiscordBuilder';
 import {
   UserSelectMenuBuilder as DiscordUserSelectMenuBuilder,
   type Snowflake,

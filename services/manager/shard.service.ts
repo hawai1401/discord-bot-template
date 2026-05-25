@@ -1,4 +1,4 @@
-import { ContainerBuilder } from '@/class/builders';
+import { ContainerBuilder } from '@/classes/builders';
 import { TemplateContainerBuilder } from '@/providers/template.provider';
 import type { ManagerCommandService } from '@/types';
 import { MessageFlags } from 'discord.js';

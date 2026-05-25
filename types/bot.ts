@@ -1,4 +1,4 @@
-import type { BotClient, ManagerClient } from '../class/client';
+import type { BotClient, ManagerClient } from '../classes/client';
 import type { Locale } from '@/prisma/generated/enums';
 import type {
   AnySelectMenuInteraction,

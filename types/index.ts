@@ -1,4 +1,4 @@
 export * from './bot';
-export * from '../class/client';
+export * from '../classes/client';
 export * from './enum';
 export * from './utils';

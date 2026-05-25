@@ -1,5 +1,5 @@
-import { ContainerBuilder } from '@/class/builders';
-import { StringSelectMenuBuilder } from '@/class/builders/buildersV1';
+import { ContainerBuilder } from '@/classes/builders';
+import { StringSelectMenuBuilder } from '@/classes/builders/buildersV1';
 import type { BotCommandService, OptionalValue } from '@/types';
 import {
   ApplicationCommandOptionType,

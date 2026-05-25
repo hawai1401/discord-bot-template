@@ -1,7 +1,7 @@
 import {
   InvalidArgumentsError,
   MissingArgumentsError,
-} from '@/class/safeErrors';
+} from '@/classes/safeErrors';
 import type {
   BotPrefixCommandArg,
   BotPrefixCommandOption,

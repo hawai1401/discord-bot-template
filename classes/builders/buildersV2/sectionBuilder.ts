@@ -11,7 +11,7 @@ import {
   ButtonStyleToButtonColor,
   ButtonStyleToButtonType,
 } from '../buildersV1/buttonBuilder';
-import { ThumbnailBuilder } from './thumbailBuilder';
+import { ThumbnailBuilder } from './thumbnailBuilder';
 import { TextDisplayBuilder } from './textDisplayBuilder';
 import type { Optional, Required } from '@/types';
 

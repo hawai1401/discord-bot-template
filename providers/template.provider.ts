@@ -1,4 +1,7 @@
-import { ContainerBuilder, type ContainerBuilderColor } from '@/class/builders';
+import {
+  ContainerBuilder,
+  type ContainerBuilderColor,
+} from '@/classes/builders';
 import { EmbedBuilder } from 'discord.js';
 import config from '@/config.json';
 

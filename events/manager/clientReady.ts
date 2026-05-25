@@ -4,9 +4,9 @@ import { error, log } from '@/logger';
 import type { ManagerEvent } from '@/types';
 import { setupAntiCrash } from '@/utils/setupAntiCrash';
 import { slashCommandsHandler } from '@/handlers/managerHandlers';
-import { ContainerBuilder } from '@/class/builders';
+import { ContainerBuilder } from '@/classes/builders';
 import { infoShard } from '@/services/manager/shard.service';
-import { TextDisplayBuilder } from '@/class/builders/buildersV2';
+import { TextDisplayBuilder } from '@/classes/builders/buildersV2';
 import { TemplateContainerBuilder } from '@/providers/template.provider';
 
 const data: ManagerEvent<'clientReady'>['data'] = {

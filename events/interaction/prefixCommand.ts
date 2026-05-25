@@ -12,7 +12,7 @@ import { FALLBACK_LOCALE } from '@/providers/i18n.provider';
 import {
   InvalidArgumentsError,
   MissingArgumentsError,
-} from '@/class/safeErrors';
+} from '@/classes/safeErrors';
 import { MessageFlags } from 'discord.js';
 
 const data: BotEvent<'messageCreate'>['data'] = {

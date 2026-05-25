@@ -1,4 +1,4 @@
-import { BaseDiscordSelectMenuBuilder } from '@/class/builders/baseDiscordBuilder';
+import { BaseDiscordSelectMenuBuilder } from '@/classes/builders/baseDiscordBuilder';
 import type { Optional, Partial, Required } from '@/types';
 import {
   StringSelectMenuBuilder as DiscordStringSelectMenuBuilder,

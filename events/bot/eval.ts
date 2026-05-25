@@ -22,7 +22,7 @@ const execute: BotEvent<'messageCreate'>['execute'] = async (
       String(`${config.client.prefix}eval`).length + 1,
     );
     if (code.includes('.env'))
-      throw new Error("Tentative de divulgation d'informations sensibles !");
+      throw new Error('Attempting to disclose sensitive information !');
     const result = await eval(
       `(async () => {
         const { prisma } = (await import("../../database/prisma.ts"))
@@ -31,7 +31,7 @@ const execute: BotEvent<'messageCreate'>['execute'] = async (
     );
     const embed = new EmbedBuilder()
       .setTitle(
-        `Commande eval effectué par ${message.author.username} (${message.author.id})`,
+        `Eval command executed by ${message.author.username} (${message.author.id})`,
       )
       .setFields(
         {
@@ -41,7 +41,7 @@ const execute: BotEvent<'messageCreate'>['execute'] = async (
           )}\`\`\``,
         },
         {
-          name: '<:coche:1408551329026146334> - Succès',
+          name: '<:coche:1408551329026146334> - Success',
           value: `\`\`\`${result ? result.toString() : 'null'}\`\`\``,
         },
       )
@@ -52,7 +52,7 @@ const execute: BotEvent<'messageCreate'>['execute'] = async (
   } catch (e) {
     const embed = new EmbedBuilder()
       .setTitle(
-        `Commande eval effectué par ${message.author.username} (${message.author.id})`,
+        `Eval command executed by ${message.author.username} (${message.author.id})`,
       )
       .setFields(
         {
@@ -62,7 +62,7 @@ const execute: BotEvent<'messageCreate'>['execute'] = async (
           )}\`\`\``,
         },
         {
-          name: '<:croix:1408551342821212230> - Erreur',
+          name: '<:croix:1408551342821212230> - Error',
           value: `\`\`\`${String(e)}\`\`\``,
         },
       )

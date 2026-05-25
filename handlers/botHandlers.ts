@@ -16,8 +16,8 @@ import {
 import { error, log } from '@/logger';
 import config from '@/config.json';
 
-export const eventsHandler = async (client: BotClient) => {
-  await baseHandler<BotEvent>({
+export const eventsHandler = (client: BotClient) =>
+  baseHandler<BotEvent>({
     name: 'event',
     basePath: './events',
     skipFolder: (folder) => folder === 'manager',
@@ -27,53 +27,48 @@ export const eventsHandler = async (client: BotClient) => {
       );
     },
   });
-};
 
-export const autocompletesHandler = async (client: BotClient) => {
-  await baseHandler<BotAutocompleteEvent>({
+export const autocompletesHandler = (client: BotClient) =>
+  baseHandler<BotAutocompleteEvent>({
     name: 'autocomplete',
     basePath: './interactions/autocompletes',
     setFile(file) {
       client.autocompletes.set(file.data.name, file);
     },
   });
-};
 
-export const buttonsHandler = async (client: BotClient) => {
-  await baseHandler<BotButtonEvent>({
+export const buttonsHandler = (client: BotClient) =>
+  baseHandler<BotButtonEvent>({
     name: 'button',
     basePath: './interactions/buttons',
     setFile(file) {
       client.buttons.set(file.data.name, file);
     },
   });
-};
 
-export const selectMenusHandler = async (client: BotClient) => {
-  await baseHandler<BotSelectMenuEvent>({
+export const selectMenusHandler = (client: BotClient) =>
+  baseHandler<BotSelectMenuEvent>({
     name: 'select menu',
     basePath: './interactions/selectMenus',
     setFile(file) {
       client.selectMenus.set(file.data.name, file);
     },
   });
-};
 
-export const prefixCommandsHandler = async (client: BotClient) => {
-  await baseHandler<BotPrefixCommand>({
+export const prefixCommandsHandler = (client: BotClient) =>
+  baseHandler<BotPrefixCommand>({
     name: 'prefix command',
     basePath: './interactions/commands/prefix',
     setFile(file) {
       client.commands.prefix.set(file.data.name, file);
     },
   });
-};
 
 export const slashCommandsHandler = async (client: BotClient) => {
   const jsonCommandBuilders: RESTPostAPIChatInputApplicationCommandsJSONBody[] =
     [];
 
-  await baseHandler<BotSlashCommand>({
+  const result = await baseHandler<BotSlashCommand>({
     name: 'slash command',
     basePath: './interactions/commands/slash',
     skipFolder: (folder) => folder === 'manager',
@@ -85,19 +80,17 @@ export const slashCommandsHandler = async (client: BotClient) => {
 
   if (client.shard?.ids[0] === 0) {
     try {
-      log('global slash command', 'Déploiement en cours...');
+      log('global slash command', 'Deploying...');
       await new REST()
         .setToken(process.env.CLIENT_TOKEN!)
         .put(Routes.applicationCommands(config.client.id), {
           body: jsonCommandBuilders,
         });
-      log('global slash command', 'Succès !');
+      log('global slash command', 'Success !');
     } catch (e) {
       error('global slash command deploy', e);
     }
   }
-
-  log('slash command', 'Ajout des id...');
 
   await client.application.commands.fetch();
   for (const [, command] of client.application.commands.cache) {
@@ -113,5 +106,5 @@ export const slashCommandsHandler = async (client: BotClient) => {
     client.commands.slash.set({ ...botCommandKey, id: command.id }, botCommand);
   }
 
-  log('slash command', 'Succès !');
+  return result;
 };

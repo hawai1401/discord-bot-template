@@ -9,8 +9,8 @@ import {
 import { error, log } from '@/logger';
 import config from '@/config.json';
 
-export const eventsHandler = async (client: ManagerClient) => {
-  await baseHandler<ManagerEvent>({
+export const eventsHandler = (client: ManagerClient) =>
+  baseHandler<ManagerEvent>({
     name: 'event',
     basePath: './events',
     skipFolder: (folder) => folder !== 'manager',
@@ -20,13 +20,12 @@ export const eventsHandler = async (client: ManagerClient) => {
       );
     },
   });
-};
 
 export const slashCommandsHandler = async (client: ManagerClient) => {
   const jsonCommandBuilders: RESTPostAPIChatInputApplicationCommandsJSONBody[] =
     [];
 
-  await baseHandler<ManagerSlashCommand>({
+  const result = await baseHandler<ManagerSlashCommand>({
     name: 'slash command',
     basePath: './interactions/commands/slash',
     skipFolder: (folder) => folder !== 'manager',
@@ -37,18 +36,16 @@ export const slashCommandsHandler = async (client: ManagerClient) => {
   });
 
   try {
-    log('global slash command', 'Déploiement en cours...');
+    log('global slash command', 'Deploying...');
     await new REST()
       .setToken(process.env.MANAGER_TOKEN!)
       .put(Routes.applicationCommands(config.manager.id), {
         body: jsonCommandBuilders,
       });
-    log('global slash command', 'Succès !');
+    log('global slash command', 'Success !');
   } catch (e) {
     error('global slash command deploy', e);
   }
-
-  log('slash command', 'Ajout des id...');
 
   await client.application.commands.fetch();
   for (const [, command] of client.application.commands.cache) {
@@ -64,5 +61,5 @@ export const slashCommandsHandler = async (client: ManagerClient) => {
     client.commands.slash.set({ ...botCommandKey, id: command.id }, botCommand);
   }
 
-  log('slash command', 'Succès !');
+  return result;
 };

@@ -3,6 +3,7 @@ import { eventsHandler } from './handlers/managerHandlers';
 import { Partials, ShardingManager } from 'discord.js';
 import { ManagerClient } from '@/types';
 import { init } from './providers/i18n.provider';
+import { log, setShardId } from './logger';
 
 const client = new ManagerClient({
   intents: 53608447,
@@ -25,9 +26,12 @@ const client = new ManagerClient({
   );
 
 (async () => {
+  setShardId('MANAGER');
+
   await init();
 
-  await eventsHandler(client);
+  const result = await eventsHandler(client);
+  log('manager', `${result.loaded} events loaded.`);
 
   await client.login(process.env.MANAGER_TOKEN);
 })();

@@ -1,13 +1,13 @@
 import { EmbedBuilder } from 'discord.js';
 import config from '@/config.json';
-import type { BotEvent } from '@/types';
+import type { ManagerEvent } from '@/types';
 
-const data: BotEvent<'messageCreate'>['data'] = {
+const data: ManagerEvent<'messageCreate'>['data'] = {
   event: 'messageCreate',
   name: 'Eval',
 };
 
-const execute: BotEvent<'messageCreate'>['execute'] = async (
+const execute: ManagerEvent<'messageCreate'>['execute'] = async (
   _client,
   message,
 ) => {
@@ -22,7 +22,7 @@ const execute: BotEvent<'messageCreate'>['execute'] = async (
       String(`${config.manager.prefix}eval`).length + 1,
     );
     if (code.includes('.env'))
-      throw new Error("Tentative de divulgation d'informations sensibles !");
+      throw new Error('Attempting to disclose sensitive information !');
     const result = await eval(
       `(async () => {
         const { prisma } = (await import("../../database/prisma.ts"))
@@ -31,7 +31,7 @@ const execute: BotEvent<'messageCreate'>['execute'] = async (
     );
     const embed = new EmbedBuilder()
       .setTitle(
-        `Commande eval effectué par ${message.author.username} (${message.author.id})`,
+        `Eval command executed by ${message.author.username} (${message.author.id})`,
       )
       .setFields(
         {
@@ -41,7 +41,7 @@ const execute: BotEvent<'messageCreate'>['execute'] = async (
           )}\`\`\``,
         },
         {
-          name: '<:coche:1408551329026146334> - Succès',
+          name: `${config.emojis.success} - Success`,
           value: `\`\`\`${result ? result.toString() : 'null'}\`\`\``,
         },
       )
@@ -52,7 +52,7 @@ const execute: BotEvent<'messageCreate'>['execute'] = async (
   } catch (e) {
     const embed = new EmbedBuilder()
       .setTitle(
-        `Commande eval effectué par ${message.author.username} (${message.author.id})`,
+        `Eval command executed by ${message.author.username} (${message.author.id})`,
       )
       .setFields(
         {
@@ -62,7 +62,7 @@ const execute: BotEvent<'messageCreate'>['execute'] = async (
           )}\`\`\``,
         },
         {
-          name: '<:croix:1408551342821212230> - Erreur',
+          name: `${config.emojis.error} - Error`,
           value: `\`\`\`${String(e)}\`\`\``,
         },
       )
@@ -76,4 +76,4 @@ const execute: BotEvent<'messageCreate'>['execute'] = async (
 export default {
   data,
   execute,
-} satisfies BotEvent<'messageCreate'>;
+} satisfies ManagerEvent<'messageCreate'>;

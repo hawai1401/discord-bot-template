@@ -3,8 +3,20 @@ import type { OptionalValue } from './types';
 export const rgb = (text: string, r: number, g: number, b: number) =>
   `\x1b[38;2;${r};${g};${b}m${text}\x1b[0m`;
 
-export const bgRgb = (text: string, r: number, g: number, b: number) =>
-  `\x1b[48;2;${r};${g};${b}m${text}\x1b[0m`;
+let currentShardId: string | number | null = null;
+
+export const setShardId = (id: string | number) => {
+  currentShardId = id;
+};
+
+const getShardPrefix = () => {
+  if (currentShardId === null) return '';
+  return (
+    rgb('[', 255, 255, 255) +
+    rgb(`SHARD ${currentShardId}`, 150, 150, 150) +
+    rgb(']', 255, 255, 255)
+  );
+};
 
 export const leftCrochet = rgb('[', 255, 255, 255);
 export const rightCrochet = rgb(']', 255, 255, 255);
@@ -29,6 +41,7 @@ export const date = () => {
 export const error = (source: string, error: unknown) =>
   console.error(
     ...date(),
+    getShardPrefix(),
     leftCrochet,
     rgb(source.toUpperCase(), 255, 105, 105),
     rightCrochet,
@@ -41,6 +54,7 @@ export const error = (source: string, error: unknown) =>
 export const warn = (source: string, warning: unknown) =>
   console.warn(
     ...date(),
+    getShardPrefix(),
     leftCrochet,
     rgb(source.toUpperCase(), 255, 173, 84),
     rightCrochet,
@@ -50,40 +64,17 @@ export const warn = (source: string, warning: unknown) =>
     warning,
   );
 
-export const log = (source: string, log: unknown) =>
+export const log = (source: string, content: unknown) =>
   console.log(
     ...date(),
+    getShardPrefix(),
     leftCrochet,
     rgb(source.toUpperCase(), 252, 250, 169),
     rightCrochet,
     leftCrochet,
     rgb('LOG', 255, 244, 87),
     rightCrochet,
-    log,
-  );
-
-export const deployLog = ({
-  title,
-  name,
-  success,
-}: {
-  title: string;
-  name: string;
-  success: boolean;
-}) =>
-  console.log(
-    ...date(),
-    leftCrochet,
-    success
-      ? rgb(title.toUpperCase(), 156, 255, 156)
-      : rgb(title.toUpperCase(), 255, 105, 105),
-    rightCrochet,
-    leftCrochet,
-    success ? rgb('SUCCESS', 71, 255, 71) : rgb('FAILED', 255, 48, 48),
-    rightCrochet,
-    leftCrochet,
-    name,
-    rightCrochet,
+    content,
   );
 
 export const interactionLog = ({
@@ -97,33 +88,21 @@ export const interactionLog = ({
   guild?: OptionalValue<{ name: string; id: string }>;
   user: { username: string; id: string };
 }) => {
-  if (guild)
-    console.log(
-      ...date(),
-      leftCrochet,
-      rgb(type.toUpperCase(), 99, 188, 255),
-      rightCrochet,
-      leftCrochet,
-      rgb(name, 54, 168, 255),
-      rightCrochet,
-      leftCrochet,
-      `${guild.id} | ${guild.name}`,
-      rightCrochet,
-      leftCrochet,
-      `${user.id} | ${user.username}`,
-      rightCrochet,
-    );
-  else
-    console.log(
-      ...date(),
-      leftCrochet,
-      rgb(type.toUpperCase(), 99, 188, 255),
-      rightCrochet,
-      leftCrochet,
-      rgb(name, 54, 168, 255),
-      rightCrochet,
-      leftCrochet,
-      `${user.id} | ${user.username}`,
-      rightCrochet,
-    );
+  const target = guild ? `${guild.id} | ${guild.name}` : 'DM';
+  console.log(
+    ...date(),
+    getShardPrefix(),
+    leftCrochet,
+    rgb(type.toUpperCase(), 99, 188, 255),
+    rightCrochet,
+    leftCrochet,
+    rgb(name, 54, 168, 255),
+    rightCrochet,
+    leftCrochet,
+    target,
+    rightCrochet,
+    leftCrochet,
+    `${user.id} | ${user.username}`,
+    rightCrochet,
+  );
 };

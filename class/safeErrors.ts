@@ -19,6 +19,3 @@ export class InvalidArgumentsError extends Error {
     super('One or more arguments are invalid');
   }
 }
-
-export class SkipFolderError extends Error {}
-export class FinishError extends Error {}

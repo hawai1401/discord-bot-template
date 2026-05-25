@@ -9,10 +9,10 @@ import type { Locale } from '@/prisma/generated/enums';
 export const FALLBACK_LOCALE: Locale = 'fr';
 
 export async function init() {
-  log('i18n', 'Déploiement en cours...');
+  log('i18n', 'Deploying...');
 
   i18next.once('initialized', (options) => {
-    log('i18n', `${Object.keys(options.resources!).length} langues chargées`);
+    log('i18n', `${Object.keys(options.resources!).length} languages loaded`);
   });
 
   await i18next.init({
@@ -24,7 +24,7 @@ export async function init() {
     interpolation: { escapeValue: false },
   });
 
-  log('i18n', 'Succès !');
+  log('i18n', 'Success !');
 }
 
 export function t({

@@ -1,6 +1,6 @@
 import { ActivityType, Message, MessageFlags, TextChannel } from 'discord.js';
 import config from '@/config.json';
-import { error } from '@/logger';
+import { error, log } from '@/logger';
 import type { ManagerEvent } from '@/types';
 import { setupAntiCrash } from '@/utils/setupAntiCrash';
 import { slashCommandsHandler } from '@/handlers/managerHandlers';
@@ -58,7 +58,7 @@ const execute: ManagerEvent<'clientReady'>['execute'] = async (client) => {
           0,
           1,
           new TextDisplayBuilder(
-            `### ${config.emojis.success} - Shard ${shard.id + 1} spawned with success !`,
+            `### ${config.emojis.success} - Shard ${shard.id + 1} spawned successfully !`,
           ),
         );
 
@@ -129,7 +129,16 @@ const execute: ManagerEvent<'clientReady'>['execute'] = async (client) => {
     ],
   });
 
-  await slashCommandsHandler(client).catch((e) => error('slash command', e));
+  const result = await slashCommandsHandler(client).catch((e) => {
+    error('slash command', e);
+    return { name: 'slash command', loaded: 0, failed: 1 };
+  });
+
+  log(
+    'manager',
+    `Interactions loaded: ${result.loaded} ${result.name}${result.loaded > 1 ? 's' : ''}.${result.failed > 0 ? ` (${result.failed} failures)` : ''}`,
+  );
+  log('manager', 'Manager is ready !');
 };
 
 export default {

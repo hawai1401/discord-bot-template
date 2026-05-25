@@ -1,5 +1,4 @@
-import { FinishError, SkipFolderError } from '@/class/safeErrors';
-import { deployLog, error, log } from '@/logger';
+import { error } from '@/logger';
 import fs from 'fs';
 
 export const baseHandler = async <T extends { data: { name: string } }>({
@@ -13,7 +12,8 @@ export const baseHandler = async <T extends { data: { name: string } }>({
   setFile: (file: T, folder: string) => unknown;
   skipFolder?: (folder: string) => boolean;
 }) => {
-  log(name, 'Déploiement en cours...');
+  let loaded = 0;
+  let failed = 0;
 
   const folders = fs.readdirSync(basePath, { encoding: 'utf-8' });
 
@@ -23,37 +23,20 @@ export const baseHandler = async <T extends { data: { name: string } }>({
     });
     if (skipFolder && skipFolder(folder)) continue;
 
-    try {
-      for (const file of files) {
+    for (const file of files) {
+      try {
         const { default: actualAutocomplete } = (await import(
           `.${basePath}/${folder}/${file}`
         )) as { default: T };
 
-        try {
-          setFile(actualAutocomplete, folder);
-          deployLog({
-            title: name,
-            name: actualAutocomplete.data.name,
-            success: true,
-          });
-        } catch (e) {
-          if (e instanceof SkipFolderError) break;
-          if (e instanceof FinishError) throw e;
-
-          deployLog({
-            title: name,
-            name: actualAutocomplete.data.name,
-            success: false,
-          });
-          error(`${name} deploy`, e);
-        }
+        setFile(actualAutocomplete, folder);
+        loaded++;
+      } catch (e) {
+        failed++;
+        error(`${name} deploy`, e);
       }
-    } catch (e) {
-      if (e instanceof FinishError) break;
-
-      error(`${name} deploy`, e);
     }
   }
 
-  log(name, 'Succès !');
+  return { name, loaded, failed };
 };

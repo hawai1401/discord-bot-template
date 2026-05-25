@@ -1,109 +1,98 @@
 import { error, warn } from '@/logger';
-import { EmbedBuilder, type Client, type TextChannel } from 'discord.js';
+import { EmbedBuilder, WebhookClient } from 'discord.js';
 import config from '@/config.json';
+import { BotClient, type ManagerClient } from '@/types';
 
-export function setupAntiCrashChannel(
-  client: Client,
-  crashChannel: TextChannel,
+export function setupAntiCrash(
+  client: BotClient | ManagerClient,
+  shardId?: number,
 ) {
+  const webhookUrl =
+    client instanceof BotClient
+      ? process.env.CLIENT_ANTI_CRASH_WEBHOOK_URL
+      : process.env.MANAGER_ANTI_CRASH_WEBHOOK_URL;
+
+  const webhook = new WebhookClient({ url: webhookUrl });
+
   const baseEmbedData = new EmbedBuilder()
-    .setFooter({ text: `Shard : ${client.shard?.ids[0] ?? 'unknown'}` })
-    .setTimestamp()
-    .toJSON();
-  const baseErrorEmbedData = new EmbedBuilder(baseEmbedData)
-    .setColor(config.embed.error)
-    .toJSON();
-  const baseWarnEmbedData = new EmbedBuilder(baseEmbedData)
-    .setColor(config.embed.warn)
-    .toJSON();
+    .setFooter({ text: `Shard : ${shardId ?? 'unknown'}` })
+    .setTimestamp();
 
-  process.on('uncaughtException', async (err, origin) => {
-    error('anti-crash', err);
+  const sendError = async (title: string, err: unknown, origin?: string) => {
+    const embed = new EmbedBuilder(baseEmbedData.data)
+      .setColor(config.embed.error)
+      .setTitle(`[ ANTI-CRASH ] - ${title}`)
+      .setDescription(
+        '```js\n' +
+          (typeof err === 'object' &&
+          err &&
+          'stack' in err &&
+          typeof err.stack === 'string'
+            ? err.stack
+            : err?.toString() || 'Unknown Error'
+          ).slice(0, 4000) +
+          '```',
+      );
 
-    crashChannel.send({
-      embeds: [
-        new EmbedBuilder(baseErrorEmbedData)
-          .setTitle(`[ ANTI-CRASH ] - ${origin}`)
-          .setDescription(
-            '```js\n' + (err.stack || err.toString()).slice(0, 4000) + '```',
-          ),
-      ],
-    });
-  });
+    if (origin) embed.addFields({ name: 'Origin', value: origin });
 
-  process.on('uncaughtExceptionMonitor', async (err, origin) => {
-    error('anti-crash', err);
+    try {
+      await webhook.send({ embeds: [embed] });
+    } catch (e) {
+      error('anti crash webhook', e);
+    }
+  };
 
-    crashChannel.send({
-      embeds: [
-        new EmbedBuilder(baseErrorEmbedData)
-          .setTitle(`[ ANTI-CRASH ] - ${origin}`)
-          .setDescription(
-            '```js\n' + (err.stack || err.toString()).slice(0, 4000) + '```',
-          ),
-      ],
-    });
-  });
-
-  process.on('unhandledRejection', async (err) => {
-    error('anti-crash', err);
-
-    const embed = new EmbedBuilder(baseErrorEmbedData).setTitle(
-      '[ ANTI-CRASH ] - unhandledRejection',
+  const sendWarning = async (warning: string | Error) => {
+    const embed = new EmbedBuilder(baseEmbedData.data).setColor(
+      config.embed.warn,
     );
 
-    if (err instanceof Error)
-      embed.setFields(
-        { name: 'Message', value: `\`\`\`js\n${err.message}\`\`\`` },
-        {
-          name: 'Stack',
-          value: `\`\`\`js\n${(err.stack || '').slice(0, 1000)}\`\`\``,
-        },
-      );
-    else embed.setDescription('```js\n' + String(err).slice(0, 4000) + '```');
+    if (warning instanceof Error)
+      embed
+        .setTitle(`[ WARNING ] - ${warning.name}`)
+        .setDescription('```js\n' + warning.message + '```');
+    else
+      embed.setTitle(`[ WARNING ]`).setDescription('```js\n' + warning + '```');
 
-    crashChannel.send({ embeds: [embed] });
+    webhook.send({ embeds: [embed] }).catch(() => {});
+  };
+
+  process.on('uncaughtException', async (err, origin) => {
+    error('anti crash process', err);
+    await sendError('uncaughtException', err, origin);
   });
-
-  client.on('error', async (err) => {
-    error('anti-crash', err);
-
-    crashChannel.send({
-      embeds: [
-        new EmbedBuilder(baseErrorEmbedData)
-          .setTitle('[ ANTI-CRASH ] - Bot')
-          .setFields(
-            { name: 'Message', value: `\`\`\`js\n${err.message}\`\`\`` },
-            {
-              name: 'Stack',
-              value: `\`\`\`js\n${(err.stack || '').slice(0, 1000)}\`\`\``,
-            },
-          ),
-      ],
+  process.on('uncaughtExceptionMonitor', async (err, origin) => {
+    error('anti crash process', err);
+    await sendError('uncaughtExceptionMonitor', err, origin);
+  });
+  process.on('unhandledRejection', async (reason) => {
+    error('anti crash process', reason);
+    await sendError('unhandledRejection', reason);
+  });
+  if (client instanceof BotClient)
+    client.on('error', async (err) => {
+      error('anti crash bot', err);
+      await sendError('uncaughtException', err);
     });
-  });
-
-  client.on('warn', async (warning) => {
-    warn('bot', warning);
-
-    crashChannel.send({
-      embeds: [
-        new EmbedBuilder(baseWarnEmbedData)
-          .setTitle('[ WARN ] - Bot')
-          .setFields({ name: 'Message', value: `\`\`\`js\n${warning}\`\`\`` }),
-      ],
+  else
+    client.on('error', async (err) => {
+      error('anti crash manager', err);
+      await sendError('uncaughtException', err);
     });
-  });
 
   process.on('warning', async (warning) => {
     warn('process', warning);
-
-    crashChannel.send({
-      embeds: [
-        new EmbedBuilder(baseWarnEmbedData)
-          .setTitle(`[ WARN ] - ${warning.name}`)
-          .setFields({ name: 'Message', value: `\`\`\`js\n${warning}\`\`\`` }),
-      ],
-    });
+    await sendWarning(warning);
   });
+  if (client instanceof BotClient)
+    client.on('warn', async (message) => {
+      error('anti crash bot', message);
+      await sendWarning(message);
+    });
+  else
+    client.on('warn', async (message) => {
+      error('anti crash manager', message);
+      await sendWarning(message);
+    });
 }

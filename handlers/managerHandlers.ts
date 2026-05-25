@@ -8,16 +8,13 @@ import {
 } from 'discord.js';
 import { error, log } from '@/logger';
 import config from '@/config.json';
-import { SkipFolderError } from '@/class/safeErrors';
-
-const managerFolders = ['manager'];
 
 export const eventsHandler = async (client: ManagerClient) => {
   await baseHandler<ManagerEvent>({
     name: 'event',
     basePath: './events',
-    setFile(file, folder) {
-      if (!managerFolders.includes(folder)) throw new SkipFolderError();
+    skipFolder: (folder) => folder !== 'manager',
+    setFile(file) {
       client[file.data.once ? 'once' : 'on'](file.data.event, (...args) =>
         file.execute(client, ...args),
       );
@@ -32,8 +29,8 @@ export const slashCommandsHandler = async (client: ManagerClient) => {
   await baseHandler<ManagerSlashCommand>({
     name: 'slash command',
     basePath: './interactions/commands/slash',
+    skipFolder: (folder) => folder !== 'manager',
     setFile(file, folder) {
-      if (!managerFolders.includes(folder)) throw new SkipFolderError();
       jsonCommandBuilders.push(file.data.toJSON());
       client.commands.slash.set({ data: file.data, category: folder }, file);
     },
@@ -42,7 +39,7 @@ export const slashCommandsHandler = async (client: ManagerClient) => {
   try {
     log('global slash command', 'Déploiement en cours...');
     await new REST()
-      .setToken(process.env.MANAGER_TOKEN)
+      .setToken(process.env.MANAGER_TOKEN!)
       .put(Routes.applicationCommands(config.manager.id), {
         body: jsonCommandBuilders,
       });

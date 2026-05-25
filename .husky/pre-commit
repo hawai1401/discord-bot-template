@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-git reset .env
+
 bun run format
 npx lint-staged
 bun run build

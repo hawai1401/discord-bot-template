@@ -15,16 +15,13 @@ import {
 } from 'discord.js';
 import { error, log } from '@/logger';
 import config from '@/config.json';
-import { SkipFolderError } from '@/class/safeErrors';
-
-const folderWhitelist = ['manager'];
 
 export const eventsHandler = async (client: BotClient) => {
   await baseHandler<BotEvent>({
     name: 'event',
     basePath: './events',
-    setFile(file, folder) {
-      if (folderWhitelist.includes(folder)) throw new SkipFolderError();
+    skipFolder: (folder) => folder === 'manager',
+    setFile(file) {
       client[file.data.once ? 'once' : 'on'](file.data.event, (...args) =>
         file.execute(client, ...args),
       );
@@ -77,24 +74,27 @@ export const slashCommandsHandler = async (client: BotClient) => {
     [];
 
   await baseHandler<BotSlashCommand>({
-    name: 'prefix command',
-    basePath: './interactions/commands/prefix',
+    name: 'slash command',
+    basePath: './interactions/commands/slash',
+    skipFolder: (folder) => folder === 'manager',
     setFile(file, folder) {
-      if (folderWhitelist.includes(folder)) throw new SkipFolderError();
+      jsonCommandBuilders.push(file.data.toJSON());
       client.commands.slash.set({ data: file.data, category: folder }, file);
     },
   });
 
-  try {
-    log('global slash command', 'Déploiement en cours...');
-    await new REST()
-      .setToken(process.env.CLIENT_TOKEN)
-      .put(Routes.applicationCommands(config.client.id), {
-        body: jsonCommandBuilders,
-      });
-    log('global slash command', 'Succès !');
-  } catch (e) {
-    error('global slash command deploy', e);
+  if (client.shard?.ids[0] === 0) {
+    try {
+      log('global slash command', 'Déploiement en cours...');
+      await new REST()
+        .setToken(process.env.CLIENT_TOKEN!)
+        .put(Routes.applicationCommands(config.client.id), {
+          body: jsonCommandBuilders,
+        });
+      log('global slash command', 'Succès !');
+    } catch (e) {
+      error('global slash command deploy', e);
+    }
   }
 
   log('slash command', 'Ajout des id...');

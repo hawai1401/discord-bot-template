@@ -1,5 +1,4 @@
-import { ActivityType, TextChannel } from 'discord.js';
-import config from '@/config.json';
+import { ActivityType } from 'discord.js';
 import { error, log } from '@/logger';
 import type { BotEvent } from '@/types';
 import {
@@ -9,7 +8,7 @@ import {
   selectMenusHandler,
   slashCommandsHandler,
 } from '@/handlers/botHandlers';
-import { setupAntiCrashChannel } from '@/utils/setupAntiCrash';
+import { setupAntiCrash } from '@/utils/setupAntiCrash';
 
 const data: BotEvent<'clientReady'>['data'] = {
   event: 'clientReady',
@@ -30,11 +29,7 @@ const execute: BotEvent<'clientReady'>['execute'] = async (client) => {
     ],
   });
 
-  const crashChannel = (await client.channels.fetch(
-    config.anti_crash_channel_id,
-  )) as TextChannel;
-
-  setupAntiCrashChannel(client, crashChannel);
+  setupAntiCrash(client, client.shard?.ids[0]);
 
   await slashCommandsHandler(client).catch((e) => error('slash command', e));
   await prefixCommandsHandler(client).catch((e) => error('prefix command', e));

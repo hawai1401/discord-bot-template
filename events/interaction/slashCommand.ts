@@ -2,7 +2,7 @@ import { interactionLog } from '@/logger';
 import { MessageFlags } from 'discord.js';
 import type { BotEvent } from '@/types';
 import { FALLBACK_LOCALE } from '@/providers/i18n.provider';
-import type { Locale } from '@/prisma/generated/enums';
+import { Locale } from '@/prisma/generated/enums';
 
 const data: BotEvent<'interactionCreate'>['data'] = {
   event: 'interactionCreate',
@@ -33,19 +33,19 @@ const execute: BotEvent<'interactionCreate'>['execute'] = async (
     guild: interaction.guild,
   });
 
+  const locale = (Object.values(Locale) as string[]).includes(
+    interaction.locale,
+  )
+    ? (interaction.locale as Locale)
+    : FALLBACK_LOCALE;
+
   if (interaction.inGuild())
     await command.execute(
       client,
       await client.guilds.locales.fetch(interaction.guildId),
       interaction,
     );
-  else
-    await command.execute(
-      client,
-      // @ts-expect-error Can't type the proprety to match Locale keys
-      Locale?.[interaction.locale] ?? FALLBACK_LOCALE,
-      interaction,
-    );
+  else await command.execute(client, locale, interaction);
 };
 
 export default {

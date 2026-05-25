@@ -17,12 +17,16 @@ export const startShard: ManagerCommandService<
       components: [TemplateContainerBuilder.error('Invalid shard !')],
     };
 
-  await shard.spawn();
+  const spawnedShard = await shard.spawn().catch(() => null);
 
   return {
     flags: MessageFlags.IsComponentsV2,
     components: [
-      TemplateContainerBuilder.success('Started shard with success !'),
+      spawnedShard
+        ? TemplateContainerBuilder.success('Started shard with success !')
+        : TemplateContainerBuilder.error(
+            `Shard n°${shardNumber} is already online !`,
+          ),
     ],
   };
 };

@@ -9,10 +9,10 @@ export class TemplateContainerBuilder extends ContainerBuilder {
     Template,
     { color: ContainerBuilderColor; emoji: string }
   > = {
-    success: { color: 'success', emoji: ':white_check_mark:' },
-    warn: { color: 'warn', emoji: ':warning:' },
-    error: { color: 'error', emoji: ':x:' },
-    loading: { color: 'neutral', emoji: '<a:loading:1504757735701610586>' },
+    success: { color: 'success', emoji: config.emojis.success },
+    warn: { color: 'warn', emoji: config.emojis.warn },
+    error: { color: 'error', emoji: config.emojis.error },
+    loading: { color: 'neutral', emoji: config.emojis.loading },
   };
 
   private static createStyled(

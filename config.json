@@ -1,17 +1,17 @@
 {
-  "owner_id": ["1091617877725024326"],
-  "anti_crash_channel_id": "1504558539908059359",
+  "owner_id": [""],
+  "anti_crash_channel_id": "",
 
   "client": {
-    "id": "1409561374740320317",
-    "prefix": "!"
+    "id": "",
+    "prefix": ""
   },
   "manager": {
-    "id": "1507685500700328006",
-    "prefix": ".",
-    "info_channel_id": "1507685334660415538",
+    "id": "",
+    "prefix": "",
+    "info_channel_id": "",
     "emojis": {
-      "loading": "<a:loading:1508127976082903101>"
+      "loading": "🔃"
     }
   },
 
@@ -19,6 +19,7 @@
     "success": "✅",
     "warn": "⚠️",
     "error": "❌",
+    "loading": "🔃",
     "arrow_right": "➡️",
     "arrow_left": "⬅️",
     "robot": "🤖",

@@ -33,19 +33,20 @@ const execute: BotEvent<'interactionCreate'>['execute'] = async (
     guild: interaction.guild,
   });
 
-  const locale = (Object.values(Locale) as string[]).includes(
-    interaction.locale,
-  )
-    ? (interaction.locale as Locale)
-    : FALLBACK_LOCALE;
-
   if (interaction.inGuild())
     await command.execute(
       client,
       await client.guilds.locales.fetch(interaction.guildId),
       interaction,
     );
-  else await command.execute(client, locale, interaction);
+  else
+    await command.execute(
+      client,
+      (Object.values(Locale) as string[]).includes(interaction.locale)
+        ? (interaction.locale as Locale)
+        : FALLBACK_LOCALE,
+      interaction,
+    );
 };
 
 export default {

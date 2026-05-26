@@ -1,7 +1,6 @@
 import type { BotEvent } from '@/types';
 import { FALLBACK_LOCALE } from '@/providers/i18n.provider';
 import { interactionLog } from '@/logger';
-import type { Locale } from '@/prisma/generated/enums';
 
 const data: BotEvent<'interactionCreate'>['data'] = {
   event: 'interactionCreate',
@@ -13,14 +12,6 @@ const execute: BotEvent<'interactionCreate'>['execute'] = async (
   interaction,
 ) => {
   if (!interaction.isAutocomplete()) return;
-
-  const locale: Locale =
-    (interaction.guildId
-      ? await client.guilds.locales.fetch(interaction.guildId)
-      : null) ??
-    // @ts-expect-error Can't type the proprety to match Locale keys
-    Locale?.[interaction.guild?.preferredLocale ?? interaction.locale] ??
-    FALLBACK_LOCALE;
 
   const autocomplete = client.autocompletes.get(interaction.commandName);
 
@@ -35,7 +26,13 @@ const execute: BotEvent<'interactionCreate'>['execute'] = async (
     guild: interaction.guild,
   });
 
-  await autocomplete.execute(client, locale, interaction);
+  await autocomplete.execute(
+    client,
+    (interaction.guildId
+      ? await client.guilds.locales.fetch(interaction.guildId)
+      : null) ?? FALLBACK_LOCALE,
+    interaction,
+  );
 };
 
 export default {

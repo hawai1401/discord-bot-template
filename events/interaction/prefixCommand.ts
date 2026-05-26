@@ -7,7 +7,6 @@ import {
   TemplateEmbedBuilder,
 } from '@/providers/template.provider';
 import { DISCORD_PERMISSIONS } from '@/utils/variables';
-import type { Locale } from '@/prisma/generated/enums';
 import { FALLBACK_LOCALE } from '@/providers/i18n.provider';
 import {
   InvalidArgumentsError,
@@ -99,12 +98,6 @@ const execute: BotEvent<'messageCreate'>['execute'] = async (
     guild: message.guild,
   });
 
-  const locale: Locale =
-    (await client.guilds.locales.fetch(message.guildId)) ??
-    // @ts-expect-error Can't type the proprety to match Locale keys
-    Locale?.[message.guild?.preferredLocale ?? interaction.locale] ??
-    FALLBACK_LOCALE;
-
   let parsedArgs: BotPrefixCommandArg[];
 
   try {
@@ -144,7 +137,12 @@ const execute: BotEvent<'messageCreate'>['execute'] = async (
     } else throw e;
   }
 
-  await command.execute(client, locale, message, parsedArgs);
+  await command.execute(
+    client,
+    (await client.guilds.locales.fetch(message.guildId)) ?? FALLBACK_LOCALE,
+    message,
+    parsedArgs,
+  );
 };
 
 export default {

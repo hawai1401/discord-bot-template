@@ -23,10 +23,7 @@ const execute: BotEvent<'interactionCreate'>['execute'] = async (
   const lng: Locale =
     (interaction.guildId
       ? await client.guilds.locales.fetch(interaction.guildId)
-      : null) ??
-    // @ts-expect-error Can't type the proprety to match Locale keys
-    Locale?.[interaction.guild?.preferredLocale ?? interaction.locale] ??
-    FALLBACK_LOCALE;
+      : null) ?? FALLBACK_LOCALE;
 
   if (authorId !== interaction.user.id && authorId !== client.user.id)
     return await interaction.reply({
@@ -88,7 +85,7 @@ const execute: BotEvent<'interactionCreate'>['execute'] = async (
           TemplateContainerBuilder.error(
             t({
               lng,
-              key: 'interaction.an_error_occured',
+              key: 'interaction.an_error_occurred',
             }),
           ),
         ],
